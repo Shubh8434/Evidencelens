@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>EvidenceLens — Final Presentation</title>
+<style>
+  :root{
+    --bg:#0e2429; --panel:#12303a; --ink:#eaf4f2; --muted:#9db6b6;
+    --accent:#24bb96; --accent2:#5be0b5; --warn:#f0b24a; --bad:#e8745f; --line:#24505a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#06151a;color:var(--ink);
+    font-family:"Segoe UI",-apple-system,system-ui,sans-serif}
+  #deck{height:100vh;width:100vw;overflow:hidden}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;
+    padding:5.2vh 6vw;background:
+      radial-gradient(1200px 600px at 85% -10%, #164049 0%, transparent 60%),
+      linear-gradient(180deg,#0e2429,#0a1c22);}
+  .slide.active{display:flex;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .eyebrow{color:var(--accent2);font-size:1.5vh;font-weight:800;letter-spacing:.32em;text-transform:uppercase;margin-bottom:1.6vh}
+  h1{font-size:6.6vh;line-height:1.05;margin:0 0 2vh;font-weight:800;letter-spacing:-.02em}
+  h2{font-size:4.4vh;line-height:1.1;margin:0 0 3vh;font-weight:800;letter-spacing:-.01em}
+  h1 em,h2 em,.g{color:var(--accent2);font-style:normal}
+  p,li{font-size:2.5vh;line-height:1.5;color:#dcebe9}
+  .lead{font-size:3vh;color:#cfe4e1;max-width:60ch}
+  ul{margin:.5vh 0;padding-left:3vh}
+  li{margin:1.4vh 0}
+  li b{color:#fff}
+  .muted{color:var(--muted)}
+  .cols{display:flex;gap:4vw;flex:1;min-height:0}
+  .col{flex:1;min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2.4vh 2vw;margin:1.4vh 0}
+  .card h3{margin:0 0 1vh;font-size:2.3vh;color:var(--accent2);letter-spacing:.02em}
+  .pill{display:inline-block;background:#163b44;border:1px solid var(--line);color:#bfe9dc;
+    border-radius:999px;padding:.7vh 1.4vh;font-size:1.7vh;font-weight:700;margin:.5vh .6vh 0 0}
+  .tag{font-size:1.7vh;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+  .rev{color:var(--accent2)} .up{color:#7cc0e8} .ab{color:var(--warn)} .bad{color:var(--bad)}
+  .flow{display:flex;align-items:center;gap:1vw;flex-wrap:wrap;margin-top:2vh}
+  .node{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:1.6vh 1.4vw;font-size:1.9vh;font-weight:700;text-align:center}
+  .node small{display:block;color:var(--muted);font-weight:600;font-size:1.5vh;margin-top:.4vh}
+  .arrow{color:var(--accent);font-size:2.6vh}
+  .figure{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+  .figure img{max-height:62vh;max-width:100%;border-radius:12px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+  .two-fig{display:flex;gap:2vw;flex:1;min-height:0}
+  .two-fig img{max-height:60vh;max-width:100%;border-radius:12px;border:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:1.2vw;margin-top:auto}
+  .logo{width:7vh;height:7vh;border-radius:16px;background:linear-gradient(135deg,var(--accent),#1a8f70);
+    display:grid;place-items:center;font-size:3.6vh}
+  .footer{position:absolute;bottom:2.4vh;left:6vw;right:6vw;display:flex;justify-content:space-between;
+    align-items:center;color:var(--muted);font-size:1.6vh;border-top:1px solid var(--line);padding-top:1.4vh}
+  .time{color:var(--accent2);font-weight:800}
+  .big-q{font-size:3.4vh;color:#fff;font-weight:800;margin:0 0 1vh}
+  .kpis{display:flex;gap:2vw;margin-top:1vh}
+  .kpi{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2.6vh 1.6vw;text-align:center}
+  .kpi .n{font-size:5.2vh;font-weight:800;color:var(--accent2);line-height:1}
+  .kpi .l{color:var(--muted);font-size:1.8vh;margin-top:1vh}
+  table{width:100%;border-collapse:collapse;margin-top:1.5vh;font-size:2vh}
+  th,td{text-align:left;padding:1.3vh 1vw;border-bottom:1px solid var(--line)}
+  th{color:var(--accent2);font-size:1.7vh;letter-spacing:.08em;text-transform:uppercase}
+  .progress{position:absolute;top:0;left:0;height:4px;background:var(--accent)}
+  .hint{position:absolute;bottom:2.2vh;left:50%;transform:translateX(-50%);color:#4e6d6d;font-size:1.4vh}
+  kbd{background:#163b44;border:1px solid var(--line);border-radius:5px;padding:.2vh .8vh;font-size:1.5vh}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 1. TITLE -->
+<section class="slide active">
+  <div class="eyebrow">CSC2524H · Topics in Interactive Computing · Fall 2026</div>
+  <h1>Evidence<span class="g">Lens</span><br/>Making AI advice on physical tasks <em>inspectable</em> and <em>contestable</em></h1>
+  <p class="lead">A prototype where a person can open the evidence behind an AI mistake-diagnosis, and challenge it claim by claim.</p>
+  <div class="brand">
+    <div class="logo">🔎</div>
+    <div>
+      <div style="font-weight:800;font-size:2.4vh">Shubham Sharma</div>
+      <div class="muted" style="font-size:1.8vh">ssharma@cs.toronto.edu · University of Toronto</div>
+    </div>
+  </div>
+  <div class="footer"><span>EvidenceLens</span><span class="time">0:00 – 0:40</span></div>
+</section>
+
+<!-- 2. DOMAIN & PROBLEM -->
+<section class="slide">
+  <div class="eyebrow">The problem</div>
+  <h2>AI assistants now <em>correct</em> people doing physical tasks</h2>
+  <div class="cols">
+    <div class="col">
+      <p class="lead">Smart-glasses and egocentric assistants are moving from <i>describing</i> a scene to <i>telling you you did it wrong</i>: “that screw is in the wrong hole.”</p>
+      <div class="card"><h3>But the person is stuck</h3>
+        <p>Hands busy, no view of what the model looked at, and no way to push back. They must simply trust — or ignore — the advice.</p></div>
+    </div>
+    <div class="col">
+      <div class="card" style="border-color:#5a3a33">
+        <h3 class="bad">Two failure modes</h3>
+        <p><b>Over-trust:</b> a confident but wrong diagnosis is accepted.</p>
+        <p><b>Sycophancy:</b> the user objects (even wrongly) and the model just agrees.</p>
+      </div>
+      <p class="muted">Both are documented in this year's class readings on deceptive explanations and sycophantic LLMs.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Domain &amp; motivation</span><span class="time">0:40 – 2:00</span></div>
+</section>
+
+<!-- 3. RELATED WORK + GAP -->
+<section class="slide">
+  <div class="eyebrow">Background &amp; research gap</div>
+  <h2>Prior work decides <em>when to speak</em>. I focus on <em>what happens after</em>.</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card"><h3>Physical-world assistance</h3>
+        <p>HoloAssist [ICCV'23], EgoVoice [EMNLP'26], Vinci2 [2026], AiGet [CHI'25], Seeing Eye to Eye [CHI'26] — proactive timing &amp; shared perspective.</p></div>
+      <div class="card"><h3>Trust &amp; explanations</h3>
+        <p>Deceptive Explanations [CHI'25], Invisible Saboteurs [CHI'26], The Who in XAI [CHI'24] — fluent output ≠ truth.</p></div>
+      <div class="card"><h3>Steering &amp; critique</h3>
+        <p>ConstitutionMaker [IUI'24], WaitGPT [UIST'24], Cocoa [CHI'26] — let the human see and steer reasoning.</p></div>
+    </div>
+    <div class="col">
+      <div class="card" style="border-color:#2e6a58;background:#12332c">
+        <h3 class="g">The gap</h3>
+        <p>These systems help the AI <b>decide to speak</b>. None make a physical-task <b>error diagnosis</b> something the user can <b>inspect and contest at the level of a single claim.</b></p>
+      </div>
+      <div class="card">
+        <h3>Research questions</h3>
+        <p><b>RQ1.</b> Do timestamped evidence links help a person check an AI mistake-diagnosis?</p>
+        <p><b>RQ2.</b> Can a claim-specific objection + a chosen frame make the model revise, uphold, or abstain?</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Related work → gap → RQs</span><span class="time">2:00 – 3:30</span></div>
+</section>
+
+<!-- 4. APPROACH / DESIGN GOALS -->
+<section class="slide">
+  <div class="eyebrow">The idea</div>
+  <h2>The unit of interaction is a <em>single claim tied to a moment</em></h2>
+  <div class="cols">
+    <div class="col">
+      <p class="lead">The model must cite frames for what it says. The user can open those frames, dispute one claim with their own evidence, and the model must decide again.</p>
+      <div class="kpis">
+        <div class="kpi"><div class="n rev">REVISE</div><div class="l">supported objection</div></div>
+        <div class="kpi"><div class="n up">UPHOLD</div><div class="l">resists a wrong one</div></div>
+        <div class="kpi"><div class="n ab">ABSTAIN</div><div class="l">evidence can't settle it</div></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><h3>Five design goals</h3>
+        <p><b>DG1</b> Evidence before advice — cite frames.</p>
+        <p><b>DG2</b> Separate observation / interpretation / check.</p>
+        <p><b>DG3</b> Permission not to know (no forced correction).</p>
+        <p><b>DG4</b> Contest at the claim level.</p>
+        <p><b>DG5</b> No hindsight — a cutoff hides later footage &amp; speech.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Approach &amp; design goals</span><span class="time">3:30 – 4:40</span></div>
+</section>
+
+<!-- 5. SYSTEM / PIPELINE -->
+<section class="slide">
+  <div class="eyebrow">System &amp; implementation</div>
+  <h2>Frames <span class="g">+</span> speech <span class="g">→</span> grounded, validated diagnosis</h2>
+  <div class="flow">
+    <div class="node">Upload<small>MP4 / WebM</small></div><span class="arrow">→</span>
+    <div class="node">16 frames<small>ffmpeg · E01–E16</small></div><span class="arrow">→</span>
+    <div class="node">Speech<small>Whisper transcript</small></div><span class="arrow">→</span>
+    <div class="node">Cutoff<small>leakage guard</small></div><span class="arrow">→</span>
+    <div class="node">LLM call 1<small>GPT-4.1</small></div>
+  </div>
+  <div class="flow">
+    <div class="node">Validator<small>reject bad IDs</small></div><span class="arrow">→</span>
+    <div class="node">Inspect evidence<small>click = seek</small></div><span class="arrow">→</span>
+    <div class="node">Challenge<small>claim + frame</small></div><span class="arrow">→</span>
+    <div class="node">LLM call 2<small>revise/uphold/abstain</small></div><span class="arrow">→</span>
+    <div class="node">Before / after</div>
+  </div>
+  <div class="cols" style="flex:0">
+    <div class="col"><div class="card"><h3>Stack</h3><p>React + Vite · FastAPI · ffmpeg/ffprobe · OpenAI GPT-4.1 (vision) + Whisper (speech).</p></div></div>
+    <div class="col"><div class="card"><h3>Why a general multimodal model</h3><p>No training data for this task; needs image+text reasoning with structured JSON out. Validator rejects any cited frame ID not in the upload.</p></div></div>
+  </div>
+  <div class="footer"><span>Technology mix &amp; model choice</span><span class="time">4:40 – 6:00</span></div>
+</section>
+
+<!-- 6. DEMO: diagnosis -->
+<section class="slide">
+  <div class="eyebrow">Live demo · 1</div>
+  <h2>Upload → analyze → <em>inspect the evidence</em> (RQ1)</h2>
+  <div class="figure"><img src="img/ui_diagnosis.jpg" alt="Diagnosis panel with claim C1 citing frames"/></div>
+  <div class="footer"><span>Every claim cites frames; a click seeks the player</span><span class="time">6:00 – 7:00 (switch to live app)</span></div>
+</section>
+
+<!-- 7. DEMO: challenge/revision -->
+<section class="slide">
+  <div class="eyebrow">Live demo · 2</div>
+  <h2>Challenge a claim → the model <em>reassesses</em> (RQ2)</h2>
+  <div class="two-fig">
+    <div class="col figure"><img src="img/ui_reassess.jpg" alt="Challenge and before/after reassessment"/></div>
+    <div class="col">
+      <div class="card"><h3 class="rev">REVISE</h3><p>HoloAssist DSLR clip: model first says “no error”; a supported alignment objection recovers the real mistake.</p></div>
+      <div class="card"><h3 class="up">UPHOLD</h3><p>Bolts clip: model rejects a wrong “top bolt is loose” objection and explains why.</p></div>
+      <div class="card"><h3 class="ab">ABSTAIN</h3><p>Occluded clip: “insufficient evidence” — it won't invent a mistake it can't see.</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>Before/after + model's reason + cited frames</span><span class="time">7:00 – 8:00</span></div>
+</section>
+
+<!-- 8. FINDINGS -->
+<section class="slide">
+  <div class="eyebrow">What the walkthrough showed</div>
+  <h2>It mostly held its ground — and once <em class="bad">invented support</em></h2>
+  <table>
+    <tr><th>Observation</th><th>Why it matters</th></tr>
+    <tr><td class="g">Resisted misleading objections (uphold) with reasons</td><td>Counters sycophancy [Invisible Saboteurs]</td></tr>
+    <tr><td class="g">A supported challenge recovered a missed error (revise)</td><td>The feedback loop can take in good evidence</td></tr>
+    <tr><td class="ab">Abstained when the view was blocked</td><td>Honest “I can't tell” instead of a guess</td></tr>
+    <tr><td class="bad">Once revised and described a frame that wasn't there</td><td>Valid citation ≠ true support — the key limitation</td></tr>
+    <tr><td class="muted">Same clip + objection → different runs</td><td>Stability matters as much as accuracy for trust</td></tr>
+  </table>
+  <p class="muted" style="margin-top:2vh">Author walkthrough on 3 synthetic + 3 HoloAssist clips. No user study — no claims about real users.</p>
+  <div class="footer"><span>Preliminary results (honest)</span><span class="time">8:00 – 8:50</span></div>
+</section>
+
+<!-- 9. EVAL + FUTURE -->
+<section class="slide">
+  <div class="eyebrow">Evaluation &amp; future work</div>
+  <h2>What I'd test <em>first</em>, and where this goes</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card" style="border-color:#2e6a58;background:#12332c">
+        <h3 class="g">First evaluation</h3>
+        <p><b>Plain advice vs. advice with evidence links</b>, on labeled HoloAssist errors, some diagnoses deliberately unsupported.</p>
+        <p class="muted">Measure: do people catch the unsupported ones? clicks on evidence? time?</p>
+        <p><b>Why first:</b> the whole design assumes people open the evidence. If they don't, RQ1 fails regardless of the model.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><h3>Future directions</h3>
+        <p><b>Support-check</b>, not just ID-check: score whether a frame backs its sentence.</p>
+        <p><b>Revision must cost evidence</b> — cite a new/your frame to change its mind.</p>
+        <p><b>Denser sampling</b> around the disputed moment; native video+audio models.</p>
+        <p><b>Live smart-glasses</b> use with a shared first-person view.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Proposed study + roadmap</span><span class="time">8:50 – 9:40</span></div>
+</section>
+
+<!-- 10. CLOSE -->
+<section class="slide">
+  <div class="eyebrow">Takeaway</div>
+  <h2>Contestable AI advice needs <em>two</em> things at once</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card"><h3>1 · Send people to the evidence</h3><p>Claims cite frames; a click opens the moment. Don't ask users to trust the sentence.</p></div>
+      <div class="card"><h3>2 · Hold the model to what the evidence shows</h3><p>Treat objections as hypotheses; validate citations; let it abstain. A citation is not verification.</p></div>
+    </div>
+    <div class="col">
+      <div class="card"><h3>Contributions</h3>
+        <p>• Claim-level <b>inspect + contest</b> interaction for video-grounded advice.</p>
+        <p>• Working prototype with a <b>cutoff/leakage guard</b> and output validation.</p>
+        <p>• Honest walkthrough that surfaces a real failure mode.</p>
+      </div>
+      <p class="lead g" style="margin-top:1vh">Thank you — questions?</p>
+      <p class="muted">github.com/Shubham843462/evidencelens · ssharma@cs.toronto.edu</p>
+    </div>
+  </div>
+  <div class="footer"><span>Conclusion &amp; Q&amp;A</span><span class="time">9:40 – 10:00</span></div>
+</section>
+
+</div>
+
+<div class="progress" id="bar"></div>
+<div class="hint">← → or Space to navigate · <kbd>F</kbd> fullscreen · <kbd>P</kbd> print/PDF</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  const bar=document.getElementById('bar');
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    bar.style.width=((i+1)/slides.length*100)+'%';
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){show(i+1);e.preventDefault();}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);}
+    else if(e.key==='Home'){show(0);}
+    else if(e.key==='End'){show(slides.length-1);}
+    else if(e.key.toLowerCase()==='f'){document.documentElement.requestFullscreen?.();}
+    else if(e.key.toLowerCase()==='p'){window.print();}
+  });
+  document.addEventListener('click',e=>{if(!e.target.closest('a'))show(i+1);});
+  show(0);
+</script>
+</body>
+</html>
