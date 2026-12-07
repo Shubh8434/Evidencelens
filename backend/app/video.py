@@ -105,7 +105,8 @@ def save_upload(raw: bytes, content_type: str) -> dict:
         "format": content_type.split(";")[0].strip().lower(),
         "duration_s": round(duration, 3),
         "cutoff_s": round(duration, 3),
-        "video_path": str(video_path),
+        # Store relative to UPLOADS so the upload survives a folder/repo move.
+        "video_path": str(video_path.relative_to(UPLOADS)),
         "frames": frames,
         "has_audio": bool(transcript),
         "transcript": transcript,
@@ -169,8 +170,16 @@ def video_file(video_id: str) -> Path | None:
     meta = load_meta(video_id)
     if not meta:
         return None
-    p = Path(meta["video_path"])
-    return p if p.is_file() else None
+    stored = Path(meta["video_path"])
+    # New uploads store a path relative to UPLOADS; resolve it against UPLOADS.
+    # Fall back to the stored path itself for older absolute-path meta files.
+    candidates = [UPLOADS / stored] if not stored.is_absolute() else [stored]
+    # Last-resort fallback: the conventional location for this upload.
+    candidates.append(UPLOADS / video_id / f"video.{meta.get('ext', 'mp4')}")
+    for p in candidates:
+        if p.is_file():
+            return p
+    return None
 
 
 def cleanup_older_than(seconds: float) -> int:

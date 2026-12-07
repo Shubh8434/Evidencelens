@@ -39,6 +39,7 @@ export default function App() {
   const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef(null)
   const videoRef = useRef(null)
+  const timelineRef = useRef(null)
 
   const busy = ['uploading', 'analyzing', 'reanalyzing'].includes(phase)
   const canAnalyze = !!video && !busy
@@ -48,6 +49,17 @@ export default function App() {
     const m = {}
     ;(analysis?.evidence || []).forEach(e => { m[e.id] = e })
     return m
+  }, [analysis])
+  // De-duplicate evidence by displayed timestamp (frames that round to the same
+  // mm:ss collide visually); keep the first frame for each unique time.
+  const uniqueEvidence = useMemo(() => {
+    const seen = new Set()
+    const out = []
+    ;(analysis?.evidence || []).forEach(e => {
+      const key = prettyTime(e.time_s)
+      if (!seen.has(key)) { seen.add(key); out.push(e) }
+    })
+    return out
   }, [analysis])
   // Transcript to show: what the AI used (after analysis) or the pre-cutoff preview.
   const shownTranscript = useMemo(() => {
@@ -109,6 +121,9 @@ export default function App() {
       videoRef.current.play().catch(() => {})
     }
   }
+  function scrollToTimeline() {
+    timelineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   function attachCurrentFrame() {
     const t = videoRef.current ? videoRef.current.currentTime : 0
     setSelectedTime(Math.round(t * 100) / 100)
@@ -147,7 +162,7 @@ export default function App() {
         <div className="brand-mark"><ScanEye size={20}/></div>
         <div>
           <div className="brand-name">Evidence<span>Lens</span></div>
-          <div className="brand-tagline">UPLOAD-FIRST · HUMAN–AI ERROR RECOVERY</div>
+          <div className="brand-tagline">EVIDENCE-GROUNDED · CHALLENGEABLE AI</div>
         </div>
       </div>
       <div className="topbar-right">
@@ -159,10 +174,11 @@ export default function App() {
 
     <main className="content">
       <section className="intro">
-        <div className="eyebrow">INTERACTIVE RESEARCH PROTOTYPE <ArrowDownRight size={13}/></div>
-        <h1>Upload a task video. Make the AI's advice <em>verifiable.</em></h1>
-        <p>Upload your own physical-task clip, get an AI diagnosis grounded in extracted
-          frames, click evidence timestamps to check it, and challenge any claim.</p>
+        <div className="eyebrow">INTERACTIVE RESEARCH PROTOTYPE · HCI × MULTIMODAL AI <ArrowDownRight size={13}/></div>
+        <h1>Inspecting and Challenging Multimodal AI Diagnoses of <em>Physical-Task Errors.</em></h1>
+        <p>A prototype for evidence-grounded review of AI error diagnoses in physical-task
+          videos. Each claim cites the frames it rests on, and users can challenge any claim,
+          forcing the model to revise, uphold, or abstain.</p>
       </section>
 
       <ol className="steps">
@@ -194,19 +210,11 @@ export default function App() {
             <div className="upload-ready">
               <div className="file-chip"><FileVideo2 size={16}/><span>{file?.name}</span>
                 <button className="link-btn" onClick={resetAll}><Trash2 size={13}/> Replace</button></div>
-              <div className="task-grid">
-                <label>Task description (optional, unverified)
-                  <input value={taskDescription} onChange={e => setTaskDescription(e.target.value)}
-                    placeholder="e.g. assembling a shelf" disabled={!!analysis}/></label>
-                <label>What should the AI check? (optional)
-                  <input value={expectedSteps} onChange={e => setExpectedSteps(e.target.value)}
-                    placeholder="e.g. the bracket orientation" disabled={!!analysis}/></label>
-              </div>
               {!video
                 ? <button className="primary-btn" onClick={doUpload} disabled={busy}>
                     {phase === 'uploading' ? 'Uploading…' : 'Upload & preview'}</button>
                 : <>
-                    <div className="upload-done"><CheckCircle2 size={15}/> Uploaded · {video.frame_count} frames extracted
+                    <div className="upload-done"><CheckCircle2 size={15}/> Uploaded
                       <span className={'audio-badge ' + (video.has_audio ? 'on' : 'off')}>
                         <AudioLines size={12}/> {video.has_audio ? `${video.transcript.length} speech segments` : 'no speech detected'}</span>
                     </div>
@@ -255,13 +263,13 @@ export default function App() {
             <div className="transcript-note"><Info size={13}/> Speech is unverified prior context — it may state intent, not what actually happened.</div>
           </section>}
 
-          {analysis && <section className="panel">
+          {analysis && <section className="panel" ref={timelineRef}>
             <div className="panel-head"><div className="panel-title"><Play size={16}/><h2>Evidence timeline</h2></div>
-              <span className="panel-head-sub">RQ1 · CLICK TO SEEK</span></div>
+              <span className="panel-head-sub">{uniqueEvidence.length} of {video.frame_count} frames cited · RQ1 · CLICK TO SEEK</span></div>
             {analysis.evidence.length === 0
               ? <p className="muted pad">No evidence frames were cited for this result.</p>
               : <div className="evidence-grid">
-                  {analysis.evidence.map(ev => <button key={ev.id} className="evidence-item" onClick={() => seekTo(ev.time_s)}>
+                  {uniqueEvidence.map(ev => <button key={ev.id} className="evidence-item" onClick={() => seekTo(ev.time_s)}>
                     <div className="evidence-thumb">
                       <img src={`${API}${ev.frame_url}`} alt={`Frame ${ev.id}`}/>
                       <span className="evidence-time"><Play size={9} fill="currentColor"/> {prettyTime(ev.time_s)}</span>
@@ -291,16 +299,19 @@ export default function App() {
                 <div className="ai-status">
                   <span className={'outcome-badge ' + (analysis.status === 'possible_error' ? '' : 'warn')}>
                     {statusLabel[analysis.status]}</span>
-                  <span className="uncertainty">Uncertainty: {analysis.uncertainty}</span>
                 </div>
                 <h3>{analysis.interpretation}</h3>
                 <div className="response-section"><div className="response-label">WHAT WAS OBSERVED</div>
                   {analysis.claims.map(cl => <div key={cl.id} className="claim">
                     <span className="claim-id">{cl.id}</span><p>{cl.observation}</p>
-                    <div className="inline-evidence">{cl.evidence_ids.map(id => {
-                      const ev = evidenceById[id]
-                      return ev ? <button key={id} onClick={() => seekTo(ev.time_s)}>{id} · {prettyTime(ev.time_s)}</button> : null
-                    })}</div>
+                    <div className="inline-evidence">
+                      {(() => {
+                        const n = new Set(cl.evidence_ids
+                          .map(id => evidenceById[id]).filter(Boolean)
+                          .map(ev => prettyTime(ev.time_s))).size
+                        return <button onClick={scrollToTimeline}>Cited {n} frame{n === 1 ? '' : 's'}</button>
+                      })()}
+                    </div>
                   </div>)}
                 </div>
                 <div className="response-section"><div className="response-label">SUGGESTED CHECK</div>
@@ -353,8 +364,7 @@ export default function App() {
             <div className={'revision-result ' + revision.outcome}>
               {revision.outcome === 'abstain' ? <HelpCircle size={18}/> :
                 revision.outcome === 'uphold' ? <AlertTriangle size={18}/> : <CheckCircle2 size={18}/>}
-              <strong>{outcomeLabel[revision.outcome]}</strong>
-              <span className="uncertainty">Uncertainty: {revision.uncertainty}</span></div>
+              <strong>{outcomeLabel[revision.outcome]}</strong></div>
             <div className="before-after">
               <div><div className="response-label">BEFORE</div><p>{analysis.interpretation}</p></div>
               <ArrowDownRight size={18}/>
@@ -362,11 +372,6 @@ export default function App() {
             </div>
             <div className="response-section pad"><div className="response-label">WHY THE AI RESPONDED THIS WAY</div>
               <p className="muted">{revision.reason}</p>
-              <div className="inline-evidence">{revision.evidence_ids.map(id => {
-                const ev = evidenceById[id]
-                return ev ? <button key={id} onClick={() => seekTo(ev.time_s)}>{id} · {prettyTime(ev.time_s)}</button>
-                  : <span key={id} className="chip-flat">{id}</span>
-              })}</div>
             </div>
             <div className="correction-box pad">{revision.correction || 'No supported corrective action. A clearer view is needed.'}</div>
           </section>}

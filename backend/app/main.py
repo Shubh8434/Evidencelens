@@ -14,6 +14,7 @@ Endpoints (guide section 05):
 """
 import os
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -40,7 +41,20 @@ FRONTEND_ORIGINS = os.getenv(
     "http://localhost:5173,http://127.0.0.1:5173",
 ).split(",")
 
-app = FastAPI(title="EvidenceLens", version="0.2.0")
+# Uploads accumulate on disk. Optionally sweep old ones. 0 (default) disables.
+UPLOAD_TTL_S = float(os.getenv("EVIDENCELENS_UPLOAD_TTL_S", "0"))
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Optionally remove uploads older than the configured TTL at boot.
+    # Disabled by default (TTL 0); set EVIDENCELENS_UPLOAD_TTL_S to enable.
+    if UPLOAD_TTL_S > 0:
+        video.cleanup_older_than(UPLOAD_TTL_S)
+    yield
+
+
+app = FastAPI(title="EvidenceLens", version="0.2.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in FRONTEND_ORIGINS if o.strip()],
@@ -137,6 +151,19 @@ def get_frame(video_id: str, evidence_id: str):
     if not path:
         raise HTTPException(404, "Frame not found")
     return FileResponse(path, media_type="image/jpeg")
+
+
+@app.post("/api/admin/cleanup")
+def cleanup_uploads(older_than_s: float = 3600.0):
+    """Delete upload directories older than `older_than_s` seconds.
+
+    Manual maintenance for the prototype: uploads are not pruned automatically
+    unless EVIDENCELENS_UPLOAD_TTL_S is set. Returns how many were removed.
+    """
+    if older_than_s < 0:
+        raise HTTPException(422, "older_than_s must be >= 0")
+    removed = video.cleanup_older_than(older_than_s)
+    return {"removed": removed, "older_than_s": older_than_s}
 
 
 @app.post("/api/analyze", response_model=Diagnosis)

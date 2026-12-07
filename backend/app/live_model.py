@@ -79,7 +79,7 @@ def _invoke(system_text, user_content):
     from openai import OpenAI
     client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
     response = client.responses.create(
-        model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+        model=os.getenv("OPENAI_MODEL", "gpt-4.1"),
         input=[{"role": "system", "content": system_text},
                {"role": "user", "content": user_content}],
         text={"format": {"type": "json_object"}},
